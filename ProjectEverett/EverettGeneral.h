@@ -1,5 +1,7 @@
 #pragma once
 
+#include <filesystem>
+
 #define EVERETT_EXPORT
 #include "EverettEngine.h"
 
@@ -60,14 +62,20 @@ inline ObjectSim* GetObjectFromTheMap(
 	return nullptr;
 }
 
-inline std::string CheckIfRelativePathToUse(const std::string& path, const std::string& expectedFolder)
+inline std::string CheckPathIfFileExists(const std::string& path, const std::string& expectedFolder)
 {
-	return path.find(':') != std::string::npos ? path : expectedFolder + "//" + path;
+	bool fullPath = path.find(':') != std::string::npos;
+
+	if (fullPath && std::filesystem::exists(path)) return path;
+
+	std::string relativePath = expectedFolder + '\\' + std::filesystem::path(path).filename().string();
+	
+	return std::filesystem::exists(relativePath) ? relativePath : "";
 }
 
 inline std::string EnsurePathHasSaveFileType(const std::string& path)
 {
-	return path.find('.') != std::string::npos ? path : path + '.' + saveFileType;
+	return path.find('.') != std::string::npos ? path : path + saveFileType;
 }
 
 template<typename Sim>

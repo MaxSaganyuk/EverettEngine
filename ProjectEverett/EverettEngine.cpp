@@ -471,9 +471,9 @@ bool EverettEngine::CreateModelImpl(const std::string& path, const std::string& 
 	if (models.contains(name)) return true;
 	
 	ModelInfo::FullModelInfo model;
-	std::string pathToUse = CheckIfRelativePathToUse(path, "models");
+	std::string pathToUse = CheckPathIfFileExists(path, "models");
 
-	if (!fileLoader->modelLoader.LoadModel(pathToUse, name, model.first, model.second)) return false;
+	if (pathToUse.empty() || !fileLoader->modelLoader.LoadModel(pathToUse, name, model.first, model.second)) return false;
 
 	auto [iter, success] = models.try_emplace(name, pathToUse, std::move(model));
 
@@ -744,7 +744,9 @@ SoundSim* EverettEngine::CreateSoundImpl(const std::string& path, const std::str
 {
 	if (auto iter = sounds.find(soundName); iter != sounds.end()) return &iter->second;
 
-	std::string pathToUse = CheckIfRelativePathToUse(path, "sounds");
+	std::string pathToUse = CheckPathIfFileExists(path, "sounds");
+	if (pathToUse.empty()) return nullptr;
+
 	WavData wavData = fileLoader->audioLoader.GetWavDataFromFile(pathToUse);
 
 	if (wavData)
@@ -1297,14 +1299,14 @@ void EverettEngine::SetupScriptDLL(const std::string& dllPath, bool preload)
 {
 	if (fileLoader->dllLoader.CheckDLLState(dllPath) == EverettStructs::DLLLoadState::Unloaded)
 	{
-		fileLoader->dllLoader.PreloadDLL(dllPath);
+		if (!fileLoader->dllLoader.PreloadDLL(dllPath)) return;
 	}
 
 	if (!preload)
 	{
 		if (!fileLoader->dllLoader.AnyDLLOnState(EverettStructs::DLLLoadState::Loaded))
 		{
-			SaveWorldToFile("tempWorld");
+			SaveWorldToFile("worlds\\tempWorld");
 		}
 
 		if (fileLoader->dllLoader.CheckDLLState(dllPath) != DLLLoadState::Loaded && fileLoader->dllLoader.LoadDLL(dllPath))
@@ -1327,7 +1329,7 @@ void EverettEngine::UnsetScripts(bool restoreState)
 
 	fileLoader->dllLoader.UnloadScriptDLLs();
 
-	if (restoreState && !LoadWorldFromFileImpl("tempWorld", false, false))
+	if (restoreState && !LoadWorldFromFileImpl(std::string("tempWorld") + saveFileType, false, false))
 	{
 		std::cerr << "Unable to recover state before script dlls load\n";
 	}
@@ -1626,8 +1628,7 @@ bool EverettEngine::SaveWorldToFile(const std::string& filePath)
 {
 	EnsureSimObjTypeAmount<5>();
 
-	std::string pathToUse = CheckIfRelativePathToUse(filePath, "worlds");
-	std::string realFilePath = EnsurePathHasSaveFileType(pathToUse);
+	std::string realFilePath = EnsurePathHasSaveFileType(filePath);
 	std::fstream file(realFilePath, std::ios::out);
 
 	file << SimSerializer::GetLatestVersionStr();
@@ -1777,12 +1778,14 @@ void EverettEngine::LoadScriptDLLsFromLine(std::string_view& line)
 
 		for (auto& [dllPath, dllName, dllHash] : dllInfo)
 		{
-			if (dllHash != FileLoader::GetFileHash(dllPath))
+			std::string realDllPath = CheckPathIfFileExists(dllPath, "scripts");
+
+			if (dllHash != FileLoader::GetFileHash(realDllPath))
 			{
 				std::cerr << dllName << " was changed, can't guarantee correct execution\n";
 			}
 
-			SetupScriptDLL(CheckIfRelativePathToUse(dllPath, "scripts"), !runScriptsOnLoad);
+			SetupScriptDLL(realDllPath, !runScriptsOnLoad);
 		}
 	}
 	else
@@ -1791,7 +1794,7 @@ void EverettEngine::LoadScriptDLLsFromLine(std::string_view& line)
 
 		for (auto& [dllName, dllPath] : legacyDllInfo)
 		{
-			SetupScriptDLL(CheckIfRelativePathToUse(dllPath, "scripts"), !runScriptsOnLoad);
+			SetupScriptDLL(CheckPathIfFileExists(dllPath, "scripts"), !runScriptsOnLoad);
 		}
 	}
 }
@@ -1805,7 +1808,9 @@ bool EverettEngine::LoadWorldFromFileImpl(
 	const std::string& filePath, bool runScriptsOnLoad, bool resetEngineBeforeLoad
 )
 {
-	std::string pathToUse = CheckIfRelativePathToUse(filePath, "worlds");
+	std::string pathToUse = CheckPathIfFileExists(filePath, "worlds");
+	if (pathToUse.empty()) return false;
+
 	pathToUse = EnsurePathHasSaveFileType(pathToUse);
 
 	this->runScriptsOnLoad = runScriptsOnLoad;
