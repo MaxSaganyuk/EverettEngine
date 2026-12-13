@@ -416,7 +416,7 @@ LGLStructs::Mesh FileLoader::ModelLoader::ProcessMesh(
 		material->Get(AI_MATKEY_SHININESS, shininessBase);
 		material->Get(AI_MATKEY_SHININESS_STRENGTH, shininessStr);
 
-		mesh.shininess = shininessBase * shininessStr;
+		mesh.shininess = std::max(shininessBase * shininessStr, 1.0f);
 	};
 
 	LGLStructs::Mesh mesh;
