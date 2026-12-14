@@ -436,9 +436,7 @@ void ObjectSim::LimitRotations(const Rotation& min, const Rotation& max, bool ex
 
 void ObjectSim::RotateImpl(const Rotation& toRotate)
 {
-	orient += (glm::normalize(
-		CalcOrientationFromRotation(renderDeltaTime * toRotate) * orient.GetValue()) - orient.GetValue()
-	);
+	orient <<= (glm::normalize(CalcOrientationFromRotation(renderDeltaTime * toRotate) * orient.GetValue()));
 }
 
 glm::quat ObjectSim::CalcOrientationFromRotation(const Rotation& toRotate)
@@ -471,7 +469,7 @@ void ObjectSim::RevolveAround(const Rotation& toRotate, const glm::vec3& centerP
 {
 	glm::vec3 offset = CalcOrientationFromRotation(renderDeltaTime * toRotate) * (pos.GetValue() - centerPos);
 
-	pos += (centerPos + offset) - pos.GetValue();
+	pos <<= (centerPos + offset);
 
 	ExecuteLinkedObjects<LinkableFuncNames::RevolveAround>(
 		static_cast<void(ObjectSim::*)(const Rotation&, const glm::vec3&, bool)>(&ObjectSim::RevolveAround), 
@@ -486,7 +484,7 @@ void ObjectSim::LookAt(IObjectSim& obj, bool executeLinkedObjects)
 
 void ObjectSim::LookAt(const glm::vec3& pointToLookAt, bool executeLinkedObjects)
 {
-	orient += glm::quatLookAt(glm::normalize(pos.GetValue() - pointToLookAt), worldUp) - orient.GetValue();
+	orient <<= glm::quatLookAt(glm::normalize(pos.GetValue() - pointToLookAt), worldUp);
 
 	ExecuteLinkedObjects<LinkableFuncNames::LookAt>(
 		static_cast<void(ObjectSim::*)(const glm::vec3&, bool)>(&ObjectSim::LookAt), executeLinkedObjects, 

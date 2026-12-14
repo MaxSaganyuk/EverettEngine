@@ -2,7 +2,7 @@
 
 #include <functional>
 
-template<typename Type>
+template<typename Type, bool includeDeltaAddition = true>
 class ValueObserver
 {
 	bool updateRequired{};
@@ -38,16 +38,45 @@ public:
 	}
 
 	// Accumulated setters for gradual framerate dependant change
-	void operator+=(const Type& value)
+	auto& operator+=(const Type& value)
 	{
 		updateRequired = true;
 		accumulatedValue += value;
+
+		return *this;
 	}
 
-	void operator-=(const Type& value)
+	auto& operator-=(const Type& value)
 	{
 		updateRequired = true;
 		accumulatedValue -= value;
+
+		return *this;
+	}
+
+	auto& operator*=(const Type& value)
+	{
+		updateRequired = true;
+		accumulatedValue *= value;
+
+		return *this;
+	}
+
+	auto& operator/=(const Type& value)
+	{
+		updateRequired = true;
+		accumulatedValue /= value;
+
+		return *this;
+	}
+
+	// Delta addition
+	auto& operator<<=(const Type& value) requires includeDeltaAddition
+	{
+		updateRequired = true;
+		accumulatedValue += (value - currentValue);
+
+		return *this;
 	}
 
 	// Instant setter for on demand framerate independant change
