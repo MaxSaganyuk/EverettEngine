@@ -436,7 +436,9 @@ void ObjectSim::LimitRotations(const Rotation& min, const Rotation& max, bool ex
 
 void ObjectSim::RotateImpl(const Rotation& toRotate)
 {
-	orient += (glm::normalize(CalcOrientationFromRotation(toRotate) * orient.GetValue()) - orient.GetValue());
+	orient += (glm::normalize(
+		CalcOrientationFromRotation(renderDeltaTime * toRotate) * orient.GetValue()) - orient.GetValue()
+	);
 }
 
 glm::quat ObjectSim::CalcOrientationFromRotation(const Rotation& toRotate)
@@ -467,7 +469,7 @@ void ObjectSim::RevolveAround(const Rotation& toRotate, IObjectSim& obj, bool ex
 
 void ObjectSim::RevolveAround(const Rotation& toRotate, const glm::vec3& centerPos, bool executeLinkedObjects)
 {
-	glm::vec3 offset = CalcOrientationFromRotation(toRotate) * (pos.GetValue() - centerPos);
+	glm::vec3 offset = CalcOrientationFromRotation(renderDeltaTime * toRotate) * (pos.GetValue() - centerPos);
 
 	pos += (centerPos + offset) - pos.GetValue();
 
