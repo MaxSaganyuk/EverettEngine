@@ -70,7 +70,7 @@ inline std::string CheckPathIfFileExists(const std::string& path, const std::str
 
 	std::string relativePath = expectedFolder + '\\' + std::filesystem::path(path).filename().string();
 	
-	return std::filesystem::exists(relativePath) ? relativePath : "";
+	return std::filesystem::exists(relativePath) ? std::filesystem::canonical(relativePath).string() : "";
 }
 
 inline std::string EnsurePathHasSaveFileType(const std::string& path)
