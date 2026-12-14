@@ -55,9 +55,6 @@ protected:
 private:
 	constexpr static char windowName[] = "EverettGUI";
 
-	constexpr static int mainWindowWidth  = 475;
-	constexpr static int mainWindowHeight = 600;
-
 	constexpr static int ExecuteOnMainThreadID = WM_USER + 6;
 
 	constexpr static int ScriptIconBlickTimerID = 1;
@@ -86,6 +83,9 @@ private:
 	EverettEngine engine;
 	CMainWindow* mainWindow; // not owner
 	std::thread engineRenderThread;
+
+	int windowWidth = GetSystemMetrics(SM_CXSCREEN);
+	int windowHeight = GetSystemMetrics(SM_CYSCREEN);
 
 	struct ScriptIconBlinkInfo
 	{

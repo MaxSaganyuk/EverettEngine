@@ -76,7 +76,15 @@ CMainFrame::CMainFrame() noexcept
 			CTrackedDlg::CloseModals(CTrackedDlg::CloseModalCode::Abort) && ClearTree() && LoadObjectNamesToTree() && 
 			mainWindow->SetSelectedScriptDLLInfo(engine.GetScriptDllsOnState(EverettStructs::DLLLoadState::Preloaded));
 		});
-		engine.CreateAndSetupMainWindow(800, 600, "Everett");
+
+		constexpr float renderWindowWidthRatio = 0.42f;
+		constexpr float renderWindowHeightRatio = 0.55f;
+
+		engine.CreateAndSetupMainWindow(
+			static_cast<int>(renderWindowWidthRatio * windowWidth), 
+			static_cast<int>(renderWindowHeightRatio * windowHeight), 
+			"Everett"
+		);
 		engine.SetMainThreadInfo(windowName, ExecuteOnMainThreadID);
 		// Allowing custom icons for games will probably have this removed
 		GetActiveWindow()->SetIcon(AfxGetApp()->LoadIconW(IDR_MAINFRAME), false);
@@ -144,7 +152,14 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	mainWindow->SetEverettEngineRef(engine);
 
 	mainWindow->ShowWindow(SW_SHOW);
-	SetWindowPos(nullptr, 0, 0, mainWindowWidth, mainWindowHeight, 0);
+	
+	constexpr float mainWindowWidthRatio = 0.25f;
+	constexpr float mainWindowHeightRatio = 0.55f;
+
+	SetWindowPos(
+		nullptr, 0, 0, 
+		static_cast<int>(mainWindowWidthRatio * windowWidth), static_cast<int>(mainWindowHeightRatio * windowHeight), 0
+	);
 
 	SetActiveView(mainWindow);
 	BringWindowToTop();
