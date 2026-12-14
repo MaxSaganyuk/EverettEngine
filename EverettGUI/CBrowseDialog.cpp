@@ -29,6 +29,14 @@ bool CBrowseDialog::OpenAndGetFolderPath(AdString& pathStr)
 	if (folderDlg.DoModal() == IDOK)
 	{
 		pathStr = folderDlg.GetPathName();
+		
+		CString pathStrCheck = pathStr;
+		CString lastChar = pathStrCheck.Right(1);
+		if (lastChar != "/" && lastChar != "\\")
+		{
+			pathStr += (pathStrCheck.Find('/') == -1 ? '\\' : '/');
+		}
+
 		return true;
 	}
 
