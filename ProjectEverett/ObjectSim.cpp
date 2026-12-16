@@ -460,6 +460,25 @@ void ObjectSim::Rotate(const Rotation& toRotate, bool executeLinkedObjects)
 	);
 }
 
+void ObjectSim::RotateTowards(IObjectSim& obj, float rotationSpeed, bool executeLinkedObjects)
+{
+	RotateTowards(obj.GetPositionVectorAddr(), rotationSpeed, executeLinkedObjects);
+}
+
+void ObjectSim::RotateTowards(const glm::vec3& point, float rotationSpeed, bool executeLinkedObjects)
+{
+	orient <<= glm::slerp(
+		orient.GetValue(),
+		glm::quatLookAt(glm::normalize(pos.GetValue() - point), worldUp),
+		rotationSpeed * renderDeltaTime
+	);
+
+	ExecuteLinkedObjects<LinkableFuncNames::RotateTowards>(
+		static_cast<void(ObjectSim::*)(const glm::vec3&, float, bool)>(&ObjectSim::RotateTowards), 
+		executeLinkedObjects, point, rotationSpeed, true
+	);
+}
+
 void ObjectSim::RevolveAround(const Rotation& toRotate, IObjectSim& obj, bool executeLinkedObjects)
 {
 	RevolveAround(toRotate, obj.GetPositionVectorAddr(), executeLinkedObjects);

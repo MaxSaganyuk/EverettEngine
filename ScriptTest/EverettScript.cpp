@@ -42,12 +42,32 @@ glm::vec3 GetRandomColor()
 	};
 }
 
+class FollowingSpotLight
+{
+	ISolidSim* box{};
+	ILightSim* light{};
+public:
+	void Init(ISolidSim* box, ILightSim* light)
+	{
+		this->box = box;
+		this->light = light;
+
+		light->SetPositionVector(*box);
+		light->GetColorVectorAddr() = ColorManager::GetColorVec3(ColorManager::Colors::MAGENTA);
+
+		box->LinkObject(*light);
+	}
+
+	void FollowCh(ISolidSim* ch)
+	{
+		box->RotateTowards(*ch, 1.0f);
+	}
+};
+
 class TestCharHolder
 {
 	ISolidSim* testCharSolid{};
 	IColliderSim* testCharCollider{};
-	ISolidSim* satelliteBox{};
-	ILightSim* satelliteBoxLight{};
 	bool linkedToCamera{};
 	bool toRotate{};
 	size_t directionAmount{}; // Interactables run on single thread
@@ -60,31 +80,18 @@ class TestCharHolder
 
 	void TriggerSwitchLinkedMovement(bool value)
 	{
-		SwitchLinkedMovementFor(*satelliteBox, value);
 		SwitchLinkedMovementFor(*cameraSim, value);
 	}
 
 public:
-	void SetSatelliteBox(ISolidSim* satelliteBox, ILightSim* satelliteBoxLight)
-	{
-		this->satelliteBox = satelliteBox;
-		this->satelliteBoxLight = satelliteBoxLight;
-
-		satelliteBoxLight->SetPositionVector(*satelliteBox);
-		satelliteBoxLight->GetColorVectorAddr() = ColorManager::GetColorVec3(ColorManager::Colors::MAGENTA);
-
-		testCharSolid->LinkObject(*satelliteBox).LinkObject(*satelliteBoxLight);
-	}
-
-	void RevolveAroundChar()
-	{
-		satelliteBox->RevolveAround(IObjectSim::RotationDegrees{ 0.0f, 90.0f, 0.0f }, *testCharSolid);
-		satelliteBox->LookAt(*testCharSolid);
-	}
-
 	void SetSolidSim(ISolidSim* testCharSolid)
 	{
 		this->testCharSolid = testCharSolid;
+	}
+
+	ISolidSim* GetSolidSim()
+	{
+		return testCharSolid;
 	}
 
 	void SetColliderSim(IColliderSim* testCharCollider)
@@ -158,6 +165,7 @@ public:
 };
 
 TestCharHolder testChar;
+FollowingSpotLight fSpotLight;
 
 ScriptInit()
 {
@@ -166,12 +174,13 @@ ScriptInit()
 	hardLinkTest = engine.GetColliderInterface("HardLinkTest");
 
 	testChar.SetSolidSim(engine.GetSolidInterface("TestChar"));
-	testChar.SetSatelliteBox(engine.GetSolidInterface("RevolveBox"), engine.GetLightInterface("RevolveBoxLight"));
 	testChar.SetColliderSim(engine.GetColliderInterface("TestCharBox"));
 	testChar.SetupBlockCollision(engine.GetColliderInterface("BlockBox"));
 
 	// Delibirate hintless interface get test
 	testChar.SetupWorldSwitchCollision(dynamic_cast<IColliderSim*>(engine.GetObjectInterface("WorldSwitchBox")));
+
+	fSpotLight.Init(engine.GetSolidInterface("SpotBox"), engine.GetLightInterface("SpotLight"));
 
 	light = engine.GetLightInterface("Spot");
 
@@ -234,7 +243,7 @@ ScriptInit()
 
 MainScriptLoop()
 {
-	testChar.RevolveAroundChar();
+	fSpotLight.FollowCh(testChar.GetSolidSim());
 }
 
 ScriptCleanUp()

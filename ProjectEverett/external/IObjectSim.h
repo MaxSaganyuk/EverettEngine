@@ -47,6 +47,7 @@ public:
 		MoveByAxis,
 		LimitRotations,
 		Rotate,
+		RotateTowards,
 		RevolveAround,
 		LookAt,
 		_SIZE
@@ -142,6 +143,12 @@ public:
 		const Rotation& min, const Rotation& max, bool executeLinkedObjects = true
 	) = 0;
 	Linkable virtual void Rotate(const Rotation& toRotate, bool executeLinkedObjects = true) = 0;
+	Linkable virtual void RotateTowards(
+		IObjectSim& obj, float rotationSpeed = 1.0f, bool executeLinkedObjects = true
+	) = 0;
+	Linkable virtual void RotateTowards(
+		const glm::vec3& point, float rotationSpeed = 1.0f, bool executeLinkedObjects = true
+	) = 0;
 	Linkable virtual void RevolveAround(const Rotation& toRotate, IObjectSim& obj, bool executeLinkedObjects = true) = 0;
 	Linkable virtual void RevolveAround(
 		const Rotation& toRotate, const glm::vec3& centerPos, bool executeLinkedObjects = true
