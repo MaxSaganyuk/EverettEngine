@@ -439,15 +439,6 @@ void ObjectSim::RotateImpl(const Rotation& toRotate)
 	orient <<= (glm::normalize(CalcOrientationFromRotation(renderDeltaTime * toRotate) * orient.GetValue()));
 }
 
-glm::quat ObjectSim::CalcOrientationFromRotation(const Rotation& toRotate)
-{
-	glm::quat pitch = glm::angleAxis(toRotate.GetPitch(), worldRight);
-	glm::quat yaw   = glm::angleAxis(toRotate.GetYaw(),   worldUp);
-	glm::quat roll  = glm::angleAxis(toRotate.GetRoll(),  worldFront);
-
-	return pitch * yaw * roll;
-}
-
 void ObjectSim::Rotate(const Rotation& toRotate, bool executeLinkedObjects)
 {
 	if (!toRotate.Zeroed())

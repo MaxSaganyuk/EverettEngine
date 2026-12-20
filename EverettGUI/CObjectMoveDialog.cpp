@@ -98,26 +98,20 @@ END_MESSAGE_MAP()
 
 void CObjectMoveDialog::TransformObject(const std::array<DirectionType, 3>& directionValues)
 {
-	glm::vec3 vector;
-	bool position = false;
-	bool scale = false;
-	bool rotation = false;
+	glm::vec3 vector{};
 
 	switch (transType)
 	{
 	case ObjectTransformType::Position:
-		position = true;
 		vector = object.GetPositionVectorAddr();
 		break;
 	case ObjectTransformType::Scale:
-		scale = true;
 		vector = object.GetScaleVectorAddr();
 		break;
 	case ObjectTransformType::Rotation:
-		rotation = true;
 		break;
 	default:
-		throw;
+		std::unreachable();
 	}
 
 	CString value;
@@ -134,31 +128,23 @@ void CObjectMoveDialog::TransformObject(const std::array<DirectionType, 3>& dire
 
 	if (rateOfChange != 0.0f)
 	{
-		if (rotation)
-		{
-			if (isSolid)
-			{
-				dynamic_cast<ISolidSim&>(object).Rotate({ xChange, yChange, zChange });
-			}
-			else
-			{
-				object.Rotate({ xChange, yChange, zChange });
-			}
-		}
-		else
-		{
-			vector.x += xChange;
-			vector.y += yChange;
-			vector.z += zChange;
+		vector.x += xChange;
+		vector.y += yChange;
+		vector.z += zChange;
 
-			if (position)
-			{
-				object.SetPositionVector(vector);
-			}
-			else if (scale)
-			{
-				object.SetScaleVector(vector);
-			}
+		switch (transType)
+		{
+		case ObjectTransformType::Position:
+			object.SetPositionVector(vector);
+			break;
+		case ObjectTransformType::Scale:
+			object.SetScaleVector(vector);
+			break;
+		case ObjectTransformType::Rotation:
+			object.SetOrientation(glm::normalize(object.GetOrientationAddr() * CalcOrientationFromRotation(vector)));
+			break;
+		default:
+			std::unreachable();
 		}
 	}
 }

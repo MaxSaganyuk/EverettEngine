@@ -162,3 +162,12 @@ public:
 	// All enabled by default
 	virtual void EnableLinkedExecutionForFunc(LinkableFuncNames linkFuncName, bool value = true) = 0;
 };
+
+inline glm::quat CalcOrientationFromRotation(const IObjectSim::Rotation& toRotate)
+{
+	glm::quat pitch = glm::angleAxis(toRotate.GetPitch(), IObjectSim::worldRight);
+	glm::quat yaw = glm::angleAxis(toRotate.GetYaw(), IObjectSim::worldUp);
+	glm::quat roll = glm::angleAxis(toRotate.GetRoll(), IObjectSim::worldFront);
+
+	return pitch * yaw * roll;
+}

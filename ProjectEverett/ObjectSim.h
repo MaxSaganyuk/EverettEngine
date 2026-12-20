@@ -17,7 +17,6 @@ private:
 	void ExecuteLinkedObjects(MemberFuncType memberFunc, bool executeLinkedObjs, ParamTypes&&... values);
 
 	void RotateImpl(const Rotation& toRotate);
-	glm::quat CalcOrientationFromRotation(const Rotation& toRotate);
 	IObjectSim& LinkObjectImpl(IObjectSim& otherObject, bool hardLink);
 protected:
 	static inline float renderDeltaTime = 1.0f;
