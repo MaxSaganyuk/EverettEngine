@@ -667,11 +667,15 @@ HMODULE FileLoader::DLLLoader::ScriptDLLInfo::GetDllHandle() const noexcept
 void FileLoader::DLLLoader::ScriptDLLInfo::ExecuteInitFunc(void* engineInter) const
 {
 	ExecuteFunc(scriptInitFunc, engineInter);
+	scriptInitCalled = true;
 }
 
 void FileLoader::DLLLoader::ScriptDLLInfo::ExecuteMainFunc() const
 {
-	ExecuteFunc(mainFunc);
+	if (scriptInitCalled)
+	{
+		ExecuteFunc(mainFunc);
+	}
 }
 
 void FileLoader::DLLLoader::ScriptDLLInfo::Unload()
@@ -687,6 +691,7 @@ void FileLoader::DLLLoader::ScriptDLLInfo::Unload()
 
 		FreeLibrary(dllHandle);
 
+		scriptInitCalled = false;
 		dllHandle = nullptr;
 		scriptInitFunc = nullptr;
 		mainFunc = nullptr;

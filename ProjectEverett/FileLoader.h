@@ -112,6 +112,8 @@ class FileLoader
 			constexpr static char cleanUpFuncName[] = "CleanUp";
 
 			mutable std::mutex mux{};
+			mutable bool scriptInitCalled{};
+			
 			HMODULE dllHandle{};
 			RawFuncPtr<void*> scriptInitFunc{};
 			RawFuncPtr<void> mainFunc{};
